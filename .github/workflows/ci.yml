@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run JavaComCore unit tests
+        run: swift test
+
+      - name: Build release binary
+        run: swift build -c release
+
+      - name: Package JavaCom.app (unsigned, without JDK)
+        run: ./scripts/build-app.sh --app-only
+
+      - name: Verify bundle signature
+        run: codesign --verify --deep --strict --verbose=2 dist/JavaCom.app
